@@ -1,1 +1,11 @@
+# The Groove MIDI Dataset is downloaded separately (see README)
 Data
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# macOS
+.DS_Store
+Icon?
