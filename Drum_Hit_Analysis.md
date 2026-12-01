@@ -10,16 +10,17 @@
 
 - [Summary](#summary)
 - [1. Introduction](#1-introduction)
-- [2. Data and method](#2-data-and-method)
-- [3. Results](#3-results)
-  - [3.1 Does harder mean tighter?](#31-does-harder-mean-tighter)
-  - [3.2 Does louder mean earlier?](#32-does-louder-mean-earlier)
-  - [3.3 Ghost notes](#33-ghost-notes)
-  - [3.4 Flams and grace notes](#34-flams-and-grace-notes)
-  - [3.5 Hitting past velocity 127](#35-hitting-past-velocity-127)
-  - [3.6 Drummer profiles and genre](#36-drummer-profiles-and-genre)
-- [4. Limitations](#4-limitations)
-- [5. Conclusion](#5-conclusion)
+- [2. Data](#2-data)
+- [3. Method](#3-method)
+- [4. Results](#4-results)
+  - [4.1 Does harder mean tighter?](#41-does-harder-mean-tighter)
+  - [4.2 Does louder mean earlier?](#42-does-louder-mean-earlier)
+  - [4.3 Ghost notes](#43-ghost-notes)
+  - [4.4 Flams and grace notes](#44-flams-and-grace-notes)
+  - [4.5 Hitting past velocity 127](#45-hitting-past-velocity-127)
+  - [4.6 Drummer profiles and genre](#46-drummer-profiles-and-genre)
+- [5. Limitations](#5-limitations)
+- [6. Conclusion](#6-conclusion)
 - [References and licence](#references-and-licence)
 
 ---
@@ -53,7 +54,7 @@ This is a personal project, done out of curiosity and shared because I found the
 
 ---
 
-## 2. Data and method
+## 2. Data
 
 ### The dataset
 
@@ -68,25 +69,41 @@ The [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) was re
 - **Flam and grace note**: two strokes on the same drum almost at once. The soft first stroke is the grace note.
 - **Backbeat**: the snare on beats 2 and 4.
 
+---
+
+## 3. Method
+
+![The five steps of the method](figures/00_method_steps.png)
+
+*Figure 1. The method in five steps.*
+
 ### Measuring timing against the "usual spot"
 
 A drummer who always puts the snare 8 ms behind the click on beat 2 isn't being sloppy; that's their feel. So instead of measuring every hit against the metronome, I measure it against **where that drummer usually put that drum on that 16th note in that performance** (the average over at least four such hits). What's left over is the hit-to-hit scatter, which is what "tight" or "loose" is really about.
+
+![One real example measured from the metronome and from the usual spot](figures/00_method_example.png)
+
+*Figure 2. A real example: 25 snare hits on beat 2 from one performance by drummer7. The dots are identical in both panels; only the reference line changes.*
+
+In this example the drummer plays this snare about 19 ms ahead of the metronome as a habit. Measured from the metronome (A), a typical hit is 18 ms off. Measured from the usual spot (B), it is only about 13 ms off. The difference is feel, and what remains is scatter.
+
+### Spread and loudness
 
 **Spread** is how far hits typically land from their usual spot. Smaller spread means tighter playing. I use a robust version (based on the median distance), so a handful of wild hits can't dominate it.
 
 In these grooves, the typical hit sits about 26 ms from the metronome grid but only about 18 ms from its usual spot. A good part of what looks like "off the grid" is deliberate, repeatable feel.
 
-Loudness is treated the same way where it matters. In section 3.2, "louder" means **louder than that drummer usually played that note**, so a snare backbeat is never compared with a quiet hi-hat.
+Loudness is treated the same way where it matters. In section 4.2, "louder" means **louder than that drummer usually played that note**, so a snare backbeat is never compared with a quiet hi-hat.
 
 ---
 
-## 3. Results
+## 4. Results
 
-### 3.1 Does harder mean tighter?
+### 4.1 Does harder mean tighter?
 
 ![Spread by velocity for snare, kick and closed hi-hat](figures/02_harder_tighter.png)
 
-*Figure 1. Typical distance from the usual spot, by velocity, for the three drums that carry most grooves.*
+*Figure 3. Typical distance from the usual spot, by velocity, for the three drums that carry most grooves.*
 
 This is the clearest result in the dataset. **The softest snare notes stray from their usual spot about 1.8 times as far as the loudest ones**: about 31 ms against 17 ms. On the kick it's about 28 ms against 16 ms. Across all drums, the softest fifth of hits has a spread of about 22 ms and the loudest fifth about 16 ms.
 
@@ -96,26 +113,26 @@ The shape of the lines matters as much as the gap. All the change is at the soft
 
 My reading is that a committed, full stroke is a consistent stroke, while a tentative, soft one wanders. Once a stroke is committed, extra force adds nothing.
 
-### 3.2 Does louder mean earlier?
+### 4.2 Does louder mean earlier?
 
 ![Timing against how much louder or softer than usual a hit was](figures/01_louder_earlier.png)
 
-*Figure 2. Average distance from the usual spot against how much louder or softer than usual each hit was. Each dot is a tenth of that drum's hits.*
+*Figure 4. Average distance from the usual spot against how much louder or softer than usual each hit was. Each dot is a tenth of that drum's hits.*
 
 Louder-than-usual hits do land earlier, but by very little: **about 0.8 ms earlier for every 10 velocity louder**, across all drums. Loudness explains only about half a percent of the hit-to-hit timing scatter. The kick shows it most (about 2 ms per 10 velocity), the hi-hats barely at all, and the hi-hat pedal goes slightly the other way.
 
 Two things make me cautious about calling it a rule:
 
-- **Much of it is at the soft end.** The steepest part of Figure 2 is on the left: kick notes much softer than usual drag behind by 6 to 12 ms, while loud hits rush ahead by only a few ms.
+- **Much of it is at the soft end.** The steepest part of Figure 4 is on the left: kick notes much softer than usual drag behind by 6 to 12 ms, while loud hits rush ahead by only a few ms.
 - **It's mostly one person.** Drummer5's loudest-than-usual hits land about 19 ms ahead of their softest-than-usual ones. For every other drummer the gap is within about 3 ms either way, and two of them (drummers 3 and 10) lean slightly the other way. Without drummer5, the overall effect roughly halves. About 7 in 10 performances lean "louder = earlier", but gently.
 
 So "louder means earlier" is a small, personal habit, not a law of drumming. "Softer means looser" is the much stronger story.
 
-### 3.3 Ghost notes
+### 4.3 Ghost notes
 
 ![Snare velocity distribution](figures/03_snare_velocity.png)
 
-*Figure 3. All snare velocities. The dashed line is the ghost-note threshold at velocity 50; the dark bar is velocity 127.*
+*Figure 5. All snare velocities. The dashed line is the ghost-note threshold at velocity 50; the dark bar is velocity 127.*
 
 Snare velocities split into two clear groups: a soft cluster around velocity 30 and loud accents piling up at the top. I used **velocity 50** as the line for a ghost note, and by that measure **47% of all snare hits are ghost notes**.
 
@@ -124,11 +141,11 @@ Snare velocities split into two clear groups: a soft cluster around velocity 30 
 - How much a drummer uses them is very personal. Drummer3 plays ghost notes on only 8% of snare hits; drummers 1, 2 and 5 on more than half.
 - By genre, Latin, jazz, funk and New Orleans grooves are the most ghost-heavy (just over half of snare hits), pop the least (about a quarter).
 
-### 3.4 Flams and grace notes
+### 4.4 Flams and grace notes
 
 ![Flam timing and velocity](figures/04_flams.png)
 
-*Figure 4. Snare flams: how far ahead the grace note comes (left) and the velocity of grace and main notes (right).*
+*Figure 6. Snare flams: how far ahead the grace note comes (left) and the velocity of grace and main notes (right).*
 
 I looked at every pair of snare hits less than 50 ms apart. Most turned out not to be flams at all, but quick, even doubles inside ghost-note patterns. The true flams (soft grace, loud main stroke) have a clear shape:
 
@@ -138,11 +155,11 @@ I looked at every pair of snare hits less than 50 ms apart. Most turned out not 
 
 Some drummers flam a lot (drummers 1 and 5, about 25 to 28 flams per 1,000 snare hits) and some almost never (drummer3 played one).
 
-### 3.5 Hitting past velocity 127
+### 4.5 Hitting past velocity 127
 
 ![Snare backbeats piling up at 127, and the estimated true level](figures/05_ceiling_127.png)
 
-*Figure 5. Left: snare backbeat velocities. Right: estimated true average backbeat level per performance, against how many of its backbeats were capped at 127.*
+*Figure 7. Left: snare backbeat velocities. Right: estimated true average backbeat level per performance, against how many of its backbeats were capped at 127.*
 
 MIDI velocity stops at 127. Hit the drum harder than the kit's top level and the note is still stored as 127, so a 127 really means "127 *or harder*".
 
@@ -153,13 +170,13 @@ It's still possible to estimate what's above the ceiling. If a drummer's backbea
 Two side effects:
 
 - **It hides how much the backbeat varies.** In performances that rarely hit the ceiling, a backbeat wobbles about 10 velocity from one hit to the next. In heavily capped ones the wobble almost disappears, not because the drummer got more consistent, but because every hit reads 127.
-- **It doesn't seem to hide a timing effect.** Hits at exactly 127, which include the very hardest strokes, are no tighter than hits at 113 to 126. That fits the result in section 3.1. And the small "louder = earlier" effect survives taking out every capped note.
+- **It doesn't seem to hide a timing effect.** Hits at exactly 127, which include the very hardest strokes, are no tighter than hits at 113 to 126. That fits the result in section 4.1. And the small "louder = earlier" effect survives taking out every capped note.
 
-### 3.6 Drummer profiles and genre
+### 4.6 Drummer profiles and genre
 
 ![Push and spread per drummer](figures/06_drummers.png)
 
-*Figure 6. Each drummer's average position against the click (left) and typical spread around their usual spot (right).*
+*Figure 8. Each drummer's average position against the click (left) and typical spread around their usual spot (right).*
 
 **Push** is where a drummer sits against the metronome on average. Most of these drummers play ahead of the click, from about 14 ms early (drummer7) to about 3 ms late (drummer3). Part of that could be a fixed delay in the recording setup, so it's best read as a comparison between drummers rather than an absolute. **Spread** varies too: the tightest drummers (drummers 3 and 8) scatter about 15 ms around their usual spot, the loosest (drummer6) about 31 ms.
 
@@ -178,7 +195,7 @@ Two side effects:
 
 ![How late the "e" and "a" 16ths sit, by genre](figures/07_genre_e_a.png)
 
-*Figure 7. How late the in-between 16ths sit compared with each performance's average, by genre (number of performances in brackets).*
+*Figure 9. How late the in-between 16ths sit compared with each performance's average, by genre (number of performances in brackets).*
 
 Genre has one clear signature: **how late the in-between 16ths (the "e" and "a" of "1 e & a") sit.** They're close to the grid in Latin, jazz, rock and hip-hop, a little late in funk, and clearly late in pop, soul and New Orleans grooves (15 to 20 ms). That partial lean towards swing is a big part of what makes those grooves feel laid back and "greasy" rather than square.
 
@@ -186,7 +203,7 @@ Genre has one clear signature: **how late the in-between 16ths (the "e" and "a" 
 
 ---
 
-## 4. Limitations
+## 5. Limitations
 
 - **One electronic kit.** Every performance was played on the same Roland TD-11, to a metronome. An acoustic kit, a different velocity setting or no click could all change the numbers, and the pile at 127 is partly down to this kit's settings.
 - **Ten drummers, unevenly.** A few drummers played most of the grooves.
@@ -197,7 +214,7 @@ Genre has one clear signature: **how late the in-between 16ths (the "e" and "a" 
 
 ---
 
-## 5. Conclusion
+## 6. Conclusion
 
 The idea that **hitting harder makes you tighter** holds up, with an important twist. Soft notes, especially on snare and kick, wander about one and a half to twice as far from their usual spot as loud ones, and that survives taking out ghost notes and flams. But the benefit stops at a moderate, committed level: past roughly velocity 50 on the kick and 100 on the snare, extra force doesn't tighten anything. "Softer means looser" describes the data better than "harder means tighter".
 
