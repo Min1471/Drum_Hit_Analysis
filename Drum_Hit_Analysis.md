@@ -1,4 +1,4 @@
-# Hit Harder, Play Tighter?
+# Drum Hit Analysis
 
 ### Loudness and timing in 491 real drum performances
 
